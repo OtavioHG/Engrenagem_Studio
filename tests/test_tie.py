@@ -10,6 +10,12 @@ from test_knowledge import WorkspaceCase
 
 
 class TieTests(WorkspaceCase):
+    def require_lab_binary(self):
+        from engrenagem.engines.tie_lab import BWRAP
+
+        if not BWRAP.is_file():
+            self.skipTest('Bubblewrap do sistema ausente')
+
     def tie(self, *args, payload=None):
         return self.cli_ok('tecnologia', *args, text=json.dumps(payload) if payload is not None else None)
 
@@ -94,6 +100,7 @@ class TieTests(WorkspaceCase):
         self.assertEqual(self.ingest()['cursor'], '1')
 
     def test_plano_exige_aprovacao_e_nao_aceita_comandos(self):
+        self.require_lab_binary()
         self.tie('migrar')
         plan = self.tie('planejar', self.project, 'ordenacao', '--amostras', '2', '--itens', '2048')
         bad = self.cli('tecnologia', 'ensaiar', self.project, plan['id'])
@@ -101,8 +108,7 @@ class TieTests(WorkspaceCase):
         self.assertEqual(self.cli('tecnologia', 'planejar', self.project, '/bin/sh').returncode, 2)
 
     def test_ensaio_isolado_e_reproduzivel(self):
-        if not shutil.which('bwrap'):
-            self.skipTest('Bubblewrap ausente')
+        self.require_lab_binary()
         self.tie('migrar')
         digests = []
         for _ in range(2):
@@ -173,8 +179,7 @@ class TieTests(WorkspaceCase):
         self.assertEqual(self.cli_ok('agentes', 'tarefas', other), [])
 
     def test_saida_duravel_do_ensaio_sobrevive_falha_de_commit(self):
-        if not shutil.which('bwrap'):
-            self.skipTest('Bubblewrap ausente')
+        self.require_lab_binary()
         self.tie('migrar')
         plan = self.tie('planejar', self.project, 'ordenacao', '--amostras', '1', '--itens', '64')
         self.tie('aprovar', self.project, plan['id'], plan['sha256'])
@@ -189,6 +194,7 @@ class TieTests(WorkspaceCase):
         self.assertEqual(self.tie('ensaio', self.project, plan['id'])['estado'], 'concluido')
 
     def test_replay_invalido_nao_publica_medicao_nem_libera_vaga(self):
+        self.require_lab_binary()
         from engrenagem.core.config import Settings
         from engrenagem.core.storage import Storage
         from engrenagem.engines import tie_lab
@@ -216,8 +222,7 @@ class TieTests(WorkspaceCase):
             journal.acknowledge(doc)
 
     def test_avaliacao_referencia_medicao_local_pelo_recibo(self):
-        if not shutil.which('bwrap'):
-            self.skipTest('Bubblewrap ausente')
+        self.require_lab_binary()
         self.tie('migrar')
         self.ingest()
         revision, = self.tie('listar', self.project)
@@ -242,8 +247,7 @@ class TieTests(WorkspaceCase):
         self.assertEqual(self.tie('listar', self.project), [])
 
     def test_trilha_exige_ensaio_vinculado_e_alternativa_distinta(self):
-        if not shutil.which('bwrap'):
-            self.skipTest('Bubblewrap ausente')
+        self.require_lab_binary()
         self.tie('migrar')
         self.ingest()
         self.ingest(name='alternativa', cursor='1', following='2')
@@ -290,8 +294,7 @@ class TieTests(WorkspaceCase):
         from uuid import uuid4
         from engrenagem.engines.tie_catalog import digest, dump
 
-        if not shutil.which('bwrap'):
-            self.skipTest('Bubblewrap ausente')
+        self.require_lab_binary()
         self.tie('migrar')
         plan = self.tie('planejar', self.project, 'ordenacao', '--amostras', '1', '--itens', '64')
         self.tie('aprovar', self.project, plan['id'], plan['sha256'])
@@ -332,6 +335,7 @@ class TieTests(WorkspaceCase):
             self.assertIsNotNone(child.returncode)
 
     def test_supervisor_recusa_saida_incompleta_mesmo_com_exit_zero(self):
+        self.require_lab_binary()
         from unittest.mock import patch
         from engrenagem.core.config import Settings
         from engrenagem.core.storage import Storage
@@ -352,8 +356,7 @@ class TieTests(WorkspaceCase):
         from engrenagem.core.storage import Storage
         from engrenagem.engines import tie_lab
 
-        if not shutil.which('bwrap'):
-            self.skipTest('Bubblewrap ausente')
+        self.require_lab_binary()
         self.tie('migrar')
         worker = self.area / tie_lab.WORKER.name
         shutil.copyfile(tie_lab.WORKER, worker)
@@ -387,6 +390,7 @@ class TieTests(WorkspaceCase):
         self.assertEqual(doc['corpo']['resultado'], {'erro': 'recibo_acima_da_cota', 'codigo_saida': 0})
 
     def test_desfecho_indeterminado_so_libera_com_boot_anterior_do_mesmo_host(self):
+        self.require_lab_binary()
         from unittest.mock import patch
         from engrenagem.core.config import Settings, CoreError
         from engrenagem.core.storage import Storage

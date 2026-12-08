@@ -78,3 +78,5 @@ As medições de benchmark acima são da consolidação e foram preservadas como
 ## Snapshot independente
 
 Em Linux com Python 3.14.10, SQLite 3.54.1 e Node 26.13.1, passaram os 184 testes Python em 272,748 s, os 12 casos JavaScript e o smoke da CLI com restauração de SQLite. O workflow teve os dois SHAs conferidos nas tags oficiais. O Python 3.14.10 constava no manifesto de Ubuntu 24.04 x64 na preparação do snapshot.
+
+O primeiro GitHub Actions executou a suíte Python em runner Ubuntu 24.04 sem Bubblewrap. Quatro testes dependentes do laboratório falharam na criação do plano e seis declararam a ausência da ferramenta. A correção aplica aos dez testes o mesmo pré-requisito do laboratório local, `/usr/bin/bwrap`. O ambiente local com Bubblewrap continua a executar os casos completos.
