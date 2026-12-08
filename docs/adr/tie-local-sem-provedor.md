@@ -1,0 +1,7 @@
+# ADR — Desenvolvimento local do TIE sem gate de inferência
+
+Decisão autorizada pelo operador no início da Fase 04. O requisito anterior de um conector LIVE_VALIDATED deixa de ser gate para o desenvolvimento local do TIE, não para declarar a validação externa da Fase 03. Claude Code, Codex e Hermes permanecem BLOCKED para inferência e DISABLED na fila. Nenhuma exceção foi concedida para rede, credencial, gasto ou execução externa.
+
+Alternativas: esperar o gate externo atrasaria funções determinísticas sem reduzir seu risco; integrar despacho automático no catálogo misturaria descoberta com autoridade de execução. Adotamos um núcleo independente do Agent Engine, integração opcional de leitura e encaminhamento explícito de metadados para fila local com aprovação separada. Nenhum agente pode disparar importação, instalação, aprovação ou alteração arquitetural nessa integração.
+
+O TIE usa migração aditiva explícita no SQLite do workspace escolhido, eventos transacionais e fluxo de proposta sem execução. Páginas externas são arquivos exportados e tratados como dados. Benchmarks locais usam receita empacotada e aprovação separada, em namespace sem egress, com spool distinto que reutiliza as primitivas do diário local. Isso não cria um executor de terceiros, não certifica o sandbox para código desconhecido e não autoriza migração de produção. O rollback de deployment exige backup e decisão explícita; o fluxo TIE registra referências, não executa restauração.

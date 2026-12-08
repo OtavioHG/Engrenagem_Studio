@@ -1,0 +1,29 @@
+# Fase 03.3 — Matriz, custos e propostas de ensaio
+
+Data da inspeção: 6 de dezembro de 2026. Os comandos abaixo são propostas **não executadas**. A autenticação foi investigada em perfis descartáveis sem credenciais. Não se inspecionaram perfis pessoais; a sessão Hermes que está desenvolvendo o projeto não autentica automaticamente outro processo.
+
+| Conector / versão instalada | Entrada e saída | Autenticação e disponibilidade observada | Situação |
+|---|---|---|---|
+| Hermes 0.23.3, `caafe5389ae5` | `chat --oneshot -q` ou `--query-file`; texto em modo silencioso/one-shot; a documentação também descreve JSONL e relatório de uso em modos específicos, que devem ser confirmados na versão que for usada.[1] | Lançador nominal sem dependências no sandbox vazio (`ruamel` ausente). O módulo exibiu versão e ajuda com o runtime e as dependências instaladas montados somente para leitura; o status obtido não comprovou credencial nem endpoint. | **BLOCKED**; instalado, partida nominal degradada, seleção de conta/destino e exclusão de ferramentas ainda não comprovadas. |
+| Codex CLI 0.172.0 | `exec -` lê stdin, `--json` emite JSONL com eventos do turno, itens e uso. `--ephemeral` evita persistir os arquivos de sessão, não garante que o processo não escreva outros dados.[2][3] | Versão/ajuda funcionaram; `codex login status`: `Not logged in` no `HOME` descartável. | **BLOCKED**; sem credencial isolada; `read-only` por si só não impede comandos/modelo, leitura ou gastos. |
+| Claude Code 2.1.332 | `--print` não interativo, prompt sintético como argumento; `--output-format json`; `--tools ''`, `--strict-mcp-config`, `--bare` e `--max-turns 1` documentados para restringir a sessão.[4] | Versão/ajuda funcionaram; `claude auth status` no `HOME` descartável: `loggedIn=false`, `authMethod=none`, `apiProvider=firstParty`. | **BLOCKED** para live; melhor primeiro candidato, condicionado às verificações abaixo. |
+
+Estado na fila do Studio para os três: **DISABLED**. `TESTED_LOCAL` se aplica à admissão, à interpretação com fixtures e às sondas de metadados reais; não às inferências. `LIVE_VALIDATED` exige resposta real validada pelo Studio, registro, tratamento de falha/timeout/cancelamento e ensaio de recuperação controlado. Não existe evidência de inferência real nesta rodada.
+
+## Propostas e limites antes de autorização
+
+Entrada exata: `Responda somente com OK.` Nenhum arquivo do projeto. Além do texto, o destino poderá receber prompt de sistema/contexto implícito da CLI, modelo, metadados do cliente e autenticação sob TLS. Os comandos internos abaixo usam opções verificadas na documentação e/ou na ajuda instalada. Não são comandos finais de lançamento: ainda precisam de um manifesto verificável de mounts e rede, identidade de faturamento e configuração de credencial dedicada. Não substitua esses gates por uma confirmação genérica. `--safe-mode`, `--bare` e `--sandbox read-only` não são fronteiras de filesystem ou egress por si só.[1][2][4]
+
+1. Hermes: `hermes chat --oneshot --safe-mode --toolsets '' --max-turns 1 --run-budget 20 --provider <provedor-fixo> --model <modelo-fixo> -q 'Responda somente com OK.'`. **Não executar**: runtime nominal e ausência efetiva de ferramentas com toolset vazio ainda não comprovados. Custo da inferência depende de provedor, modelo, conta e tarifas; sem estimativa aprovada.[1]
+2. Codex: `printf '%s\n' 'Responda somente com OK.' | codex -a on-request exec --skip-git-repo-check --ephemeral --sandbox read-only --ignore-user-config -c 'web_search="disabled"' --json --model <modelo-fixo> -`. **Não executar**: exige conta dedicada e prova de que nem ferramentas nativas nem chamadas de rede indevidas podem ocorrer. Pode consumir quota/créditos ou faturar tokens; sandbox não fixa tarifa nem teto. Não se substitui a aprovação por `--yolo`.[2][3]
+3. Claude Code: `claude --bare --print --permission-mode default --no-session-persistence --no-chrome --strict-mcp-config --tools '' --output-format json --max-turns 1 --max-budget-usd 0.050000 --model claude-haiku-4-5-20251001 'Responda somente com OK.'`. **Não executar** até comprovar credencial Anthropic dedicada, endpoint/modelo, orçamento no lado do provedor, egress controlado e autorização individual. A tarifa pública da Claude API para Haiku 4.5 é US$ 1/M tokens de entrada e US$ 5/M de saída, com tarifas separadas de cache.[5] Com 8.000 tokens de entrada sem cache e 128 de saída, seriam US$ 0,00864. Essa é uma estimativa ilustrativa; 8.000/128 não são limites impostos por esse comando. O `--max-budget-usd 0.050000` é aferido pelo cliente e não representa teto garantido de cobrança.[4]
+
+Fronteira pretendida para qualquer ensaio: 30 s locais, um lançamento por conector no banco descartável, nenhuma retentativa automática, configuração e `HOME` vazios, somente runtimes/binários necessários em leitura, temporários privados e voláteis, limite de tarefas por cgroup e nenhum acesso ao banco do usuário, ao perfil pessoal ou ao código. Egress padrão negado; liberar somente o destino exato do provedor e endpoints de autenticação aprovados, sem shell, MCP, subagentes, plugins, hooks, telemetria desnecessária ou login herdado. Uma reserva local de tokens e microdólares evita admissão excessiva, mas não interrompe tokens/faturamento no servidor. Timeout ou interrupção da CLI não comprova que o servidor parou. Não submeter segunda requisição quando não for possível provar que a primeira não foi enviada.
+
+## Sources
+
+[1] https://hermes-agent.nousresearch.com/docs/reference/cli-commands — Hermes Agent CLI
+[2] https://learn.chatgpt.com/docs/developer-commands?surface=cli — OpenAI — Codex CLI Developer Commands
+[3] https://learn.chatgpt.com/pt-BR/docs/non-interactive-mode — OpenAI — Codex non-interactive mode
+[4] https://code.claude.com/docs/en/cli-reference — Anthropic — Claude Code CLI
+[5] https://platform.claude.com/docs/en/about-claude/pricing — Anthropic — Preços da Claude API

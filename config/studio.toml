@@ -1,0 +1,4 @@
+# Configuração local do Core. Não coloque credenciais neste arquivo.
+[studio]
+banco = "data/studio.sqlite3"
+espera_banco_ms = 2500

@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Engrenagem Studio — Estados da recuperação</title>
+<style>
+:root{color-scheme:dark}body{background:#020617;color:#e2e8f0;margin:0 auto;max-width:960px;padding:2rem;font:16px ui-monospace,monospace}h1{font-size:1.6rem}svg{width:100%;height:auto;border:1px solid #334155;border-radius:12px}text{fill:#f1f5f9;font-size:15px}text.note{fill:#cbd5e1;font-size:12.5px}.box{fill:#0f172a;stroke-width:2px}.w{stroke:#34d399}.j{stroke:#fb923c}.d{stroke:#a78bfa}.x{stroke:#fb7185}.flow{fill:none;stroke:#94a3b8;stroke-width:2px;marker-end:url(#tip)}.fault{stroke:#fb7185;stroke-dasharray:5 4}li{margin:.4rem 0}p{line-height:1.55}
+</style>
+<main><h1>Fase 03.2 · Estados da recuperação</h1>
+<p>Uma concessão, um evento de saída e um recibo. A vaga só volta à fila após evidência suficiente.</p>
+<svg viewBox="0 0 900 455" role="img" aria-labelledby="title desc" xmlns="http://www.w3.org/2000/svg">
+<title id="title">Fluxo do worker, spool e SQLite</title><desc id="desc">A concessão inicia o worker. A saída observada vira registro pendente. O SQLite confirma em uma transação e o spool é limpo. Sem prova ou com corrupção, não se presume sucesso.</desc>
+<defs><pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#1e293b" stroke-width=".6"/></pattern><marker id="tip" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#94a3b8"/></marker></defs>
+<rect width="900" height="455" fill="url(#grid)"/>
+<g class="flow"><path d="M240 73H330"/><path d="M560 73H650"/><path d="M765 107V202"/><path d="M650 236H561"/><path d="M330 236H241"/><path d="M450 270V306H765V340"/><path d="M330 369H241"/></g>
+<g class="flow fault"><path d="M445 107V202"/><path d="M125 270V340"/></g>
+<g class="box"><rect class="d" x="20" y="40" width="220" height="66" rx="8"/><rect class="w" x="330" y="40" width="230" height="66" rx="8"/><rect class="w" x="650" y="40" width="230" height="66" rx="8"/><rect class="j" x="650" y="203" width="230" height="66" rx="8"/><rect class="d" x="330" y="203" width="230" height="66" rx="8"/><rect class="x" x="20" y="203" width="220" height="66" rx="8"/><rect class="x" x="20" y="341" width="220" height="66" rx="8"/><rect class="x" x="330" y="341" width="230" height="66" rx="8"/><rect class="j" x="650" y="341" width="230" height="66" rx="8"/></g>
+<g text-anchor="middle"><text x="130" y="69">Concessão aprovada</text><text class="note" x="130" y="91">vaga reservada</text><text x="445" y="69">Worker iniciado</text><text class="note" x="445" y="91">partida registrada</text><text x="765" y="69">Saída observada</text><text class="note" x="765" y="91">código de saída do filho</text><text x="765" y="231">Evento pendente</text><text class="note" x="765" y="252">fsync → rename → fsync</text><text x="445" y="231">Reconciliar</text><text class="note" x="445" y="252">revalidar estado e recibo</text><text x="130" y="231">Sem confirmação</text><text class="note" x="130" y="252">reter vaga no mesmo boot</text><text x="130" y="370">Triagem / boot novo</text><text class="note" x="130" y="392">sem presumir resultado</text><text x="445" y="370">Inválido / conflito</text><text class="note" x="445" y="392">preservar e bloquear fila</text><text x="765" y="370">Commit confirmado</text><text class="note" x="765" y="392">baixar vaga e limpar spool</text></g>
+<text class="note" x="490" y="160">Falha antes do registro → sem prova durável</text><text class="note" x="632" y="294">Rollback → pendente</text>
+</svg>
+<ul><li><b>Antes do commit:</b> SQLite indisponível ou rollback preserva o arquivo.</li><li><b>No commit:</b> cancelamento e revogação invalidam o resultado, sem apagar a confirmação da saída.</li><li><b>Depois do commit:</b> recibo igual impede duplicação mesmo se a limpeza não ocorreu.</li></ul></main></html>
