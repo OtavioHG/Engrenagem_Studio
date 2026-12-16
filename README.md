@@ -1,106 +1,50 @@
-![Engrenagem Studio](assets/banner.svg)
-
-<div align="center">
+![Engrenagem Studio](docs/assets/portfolio-banner.png)
 
 # Engrenagem Studio
 
-**Intelligence, engineering and creativity in one environment.**
+AI-assisted engineering workspace with persistent context and agent orchestration.
 
-[English](README.md) | [Português Brasileiro](README.pt-BR.md)
+[Leia em português](README.pt-BR.md) · [Engineering guide](docs/PORTFOLIO_GUIDE.md)
 
-![Status](https://img.shields.io/badge/Status-In_Development-orange)
-![Architecture](https://img.shields.io/badge/Architecture-Modular-528BFF)
-![Tests](https://img.shields.io/badge/Reported_Local_Tests-133-2DD4BF)
+## Problem and approach
 
-</div>
+Software projects lose decisions, context and execution history across sessions. Studio puts project context, agent sessions and local recovery in one workspace.
 
-## Overview
+## Implemented capabilities
 
-Engrenagem Studio is an intelligent software engineering environment under development, designed to transform how humans and artificial intelligence collaborate on technological projects.
+Local project and agent coordination, persistent context and recovery. The implementation lives in the portfolio release branch.
 
-More than a conventional IDE or coding assistant, it proposes a unified ecosystem combining software development, design, persistent memory, context engineering, AI agent orchestration, technology research and intelligent automation.
+## Architecture
 
-## Our Mission
-
-Transform ideas into reality through human intelligence, artificial intelligence and engineering.
-
-The project aims to make software engineering accessible to beginners, students and professionals while preserving technical depth, creative freedom and human control.
-
-## Key Differentiators
-
-- Modular and extensible architecture.
-- Persistent project memory.
-- Context-aware engineering.
-- Controlled AI agent orchestration.
-- Evidence-based technology evaluation.
-- Durable execution recovery.
-- Human-controlled permissions.
-- Optional external AI providers.
-- Local-first architectural principles.
-
-## System Architecture
-
-The following diagram represents the proposed architecture and current development scope.
+Python · SQLite · JavaScript
 
 ```mermaid
-flowchart TD
- U[Human Operator] --> S[Engrenagem Studio]
- S --> C[Genesis Core]
- C --> M[Memory Engine]
- C --> X[Context Engine]
- C --> A[Agent Intelligence]
- A --> R[Durable Recovery]
- A -. Pending validation .-> P[External AI Providers]
- C -. Planned .-> T[Tool Intelligence Engine]
- C -. Planned .-> E[Engineering and Quality]
- C -. Planned .-> D[Design Studio]
+flowchart LR
+    A["Web UI and CLI"]
+    B["Python orchestration core"]
+    C["SQLite memory"]
+    D["Local agent execution"]
+    A --> B
+    B --> C
+    B --> D
 ```
 
-## Development Status
+## Status and limitations
 
-| Component | Status |
-|---|---|
-| Genesis Core | Locally tested |
-| Memory and Context | Locally tested |
-| Agent Intelligence | Partially validated |
-| Durable Recovery | Locally tested |
-| External AI connectors | Pending live validation |
-| Tool Intelligence Engine | Planned |
-| Engineering and Quality | Planned |
-| Design Studio | Planned |
-| Version 1.0 | Planned |
+Local prototype. The documented historical baseline and the later audit run used different environments. CLI help ran in the audit, while the full suite encountered execution constraints. External inference remains pending.
 
-## Technology Intelligence
+## Local usage
 
-The proposed Tool Intelligence Engine will discover, research, compare and evaluate technologies through reproducible experiments and documented evidence.
+Clone the [implementation branch](https://github.com/OtavioHG/Engrenagem_Studio/tree/release/engrenagem-studio-portfolio) in an isolated Python environment and run `python -m engrenagem --help`. The branch contains the regression suite and setup notes.
 
-Technology adoption will remain subject to human approval.
+## Evidence
 
-## Quality and Security
+[Project status](PROJECT_STATUS.md) · [Architecture](https://github.com/OtavioHG/Engrenagem_Studio/blob/release/engrenagem-studio-portfolio/ARCHITECTURE.md) · [Versioned interface screenshot](https://github.com/OtavioHG/Engrenagem_Studio/blob/release/engrenagem-studio-portfolio/assets/screenshots/arquitetura-1440.png) · [Roadmap](ROADMAP.md)
 
-The project prioritizes controlled execution, least privilege, project isolation, traceable decisions and recovery from operational failures.
+## Roadmap
 
-The latest reported consolidated regression contains 133 unique tests passing in each of two Python environments. These are local development results, not a certification of production readiness.
-
-## Documentation
-
-- [Architecture](docs/en/ARCHITECTURE.md)
-- [Roadmap](ROADMAP.md)
-- [Project status](PROJECT_STATUS.md)
-- [Security](SECURITY.md)
-- [Contributing](CONTRIBUTING.md)
-- [Changelog](CHANGELOG.md)
-
-## Availability
-
-This repository currently contains project documentation and visual materials. Application source code and installation instructions will be published when appropriate.
-
-The project is not yet a production-ready release.
+Reproduce the comprehensive suite in a compatible local environment and validate provider paths separately.
 
 ## License
 
-A software license has not yet been announced.
-
----
-
-**Engrenagem Studio — Project Genesis**
+Distribution rights remain subject to owner review. / Direitos de distribuição sujeitos à revisão de titularidade.
